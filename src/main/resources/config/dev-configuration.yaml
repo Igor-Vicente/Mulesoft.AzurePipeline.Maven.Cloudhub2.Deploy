@@ -1,0 +1,10 @@
+soap:
+  helloservice:
+    address: 'https://muleapp-soap-hello-lrbdc6.5sc6y6-2.usa-e2.cloudhub.io'
+
+azure:
+  filestorage:
+    host: 'mulesoftpoc.blob.core.windows.net'
+    port: '22'
+    username: '![]'
+    password: '![]'

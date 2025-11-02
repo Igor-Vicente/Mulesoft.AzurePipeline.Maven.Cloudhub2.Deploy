@@ -1,0 +1,10 @@
+soap:
+  helloservice:
+    address: 'http://localhost:8081'
+    
+azure:
+  filestorage:
+    host: 'mulesoftpoc.blob.core.windows.net'
+    port: '22'
+    username: '![]'
+    password: '![]'

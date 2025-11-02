@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:sftp="http://www.mulesoft.org/schema/mule/sftp"
+	xmlns:ftp="http://www.mulesoft.org/schema/mule/ftp" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ftp http://www.mulesoft.org/schema/mule/ftp/current/mule-ftp.xsd
+http://www.mulesoft.org/schema/mule/sftp http://www.mulesoft.org/schema/mule/sftp/current/mule-sftp.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<sftp:config name="SFTP_Config" doc:name="SFTP Config" doc:id="6fe41fbe-32a9-497e-8a5d-940bf8edd89d" >
+		<sftp:connection host="${azure.filestorage.host}" username="${azure.filestorage.username}" password="${azure.filestorage.password}" port="${azure.filestorage.port}"/>
+	</sftp:config>
+	<flow name="muleapp.sftp.hello.list.certificates.flow" doc:id="7a03d82b-f92a-4b6f-b73f-d6e9e7c68def" >
+		<sftp:list doc:name="List Files Azure" doc:id="89bfa675-0a2b-431d-b2ba-84ba8d38d721" config-ref="SFTP_Config" directoryPath="/certificados"/>
+		<ee:transform doc:name="Transform Message" doc:id="78cb5c1e-e01a-4424-871f-94390eab75e7" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	<flow name="muleapp.sftp.hello.specific.certificate.flow" doc:id="b3918394-1e35-4aea-8bdf-0df0df037c7a" >
+		<sftp:read doc:name="Read" doc:id="7d14cfc9-5992-479f-87b1-2ca3029bf586" config-ref="SFTP_Config" path='#["/certificados/" ++ (attributes.queryParams.fileName default "")]'/>
+	</flow>
+	<flow name="muleapp.sftp.hello.upload.certificate.flow" doc:id="181afaf9-977e-4b58-a1e4-ef4d96c81ed1" >
+		<logger level="INFO" doc:name="Logger" doc:id="54c62b76-c755-4dca-a913-b368f9bdfacd" message="#[payload.parts.document.headers]"/>
+		<sftp:write doc:name="Write" doc:id="e23465ff-2817-4c69-906b-2c41b60fbf56" config-ref="SFTP_Config" path="/certificados/mule.pdf">
+			<sftp:content ><![CDATA[#[payload.parts.document.content]]]></sftp:content>
+		</sftp:write>
+	</flow>
+</mule>

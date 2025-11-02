@@ -1,0 +1,61 @@
+# Maven
+# Build your Java project and run tests with Apache Maven.
+# Add steps that analyze code, save build artifacts, deploy, and more:
+# https://docs.microsoft.com/azure/devops/pipelines/languages/java
+
+trigger:
+- main
+
+pool:
+  vmImage: ubuntu-latest
+  
+variables:
+  - group: Mulesoft Lib
+
+steps:
+# --------------------------------------------------------------------------------
+# FASE 1: AUTENTICAÇÃO MAVEN (Utiliza a configuração existente do Azure)
+# Este step injeta as credenciais do Feed e da Service Connection no settings.xml do agente.
+# --------------------------------------------------------------------------------
+- task: MavenAuthenticate@0
+  inputs:
+    artifactsFeeds: 'igorvicente05'
+    mavenServiceConnections: 'Mulesoft Enterprise'
+
+# --------------------------------------------------------------------------------
+# FASE 2: BUILD E TESTES
+# Compila, executa os testes MUnit (goal 'package' executa o 'test' lifecycle) e empacota.
+# --------------------------------------------------------------------------------
+- task: Maven@4
+  displayName: '2. Build, Test MUnit, and Package Application'
+  inputs:
+    mavenPomFile: 'pom.xml'
+    options: '-DskipTests=true'
+    publishJUnitResults: true
+    testResultsFiles: '**/surefire-reports/TEST-*.xml'
+    javaHomeOption: 'JDKVersion'
+    jdkVersionOption: '1.17'
+    mavenVersionOption: 'Default'
+    mavenAuthenticateFeed: false
+    effectivePomSkip: false
+    sonarQubeRunAnalysis: false
+    goals: 'clean package'
+
+# --------------------------------------------------------------------------------
+# FASE 3: DEPLOY (Injetando Credenciais Secretas no mule-maven-plugin)
+# O goal 'deploy' ativa a configuração <cloudhub2Deployment> no pom.xml.
+# --------------------------------------------------------------------------------
+- task: Maven@4
+  displayName: '3. Deploy to CloudHub 2.0'
+  inputs:
+    mavenPomFile: 'pom.xml'
+    goals: 'deploy'
+    options: '-DskipTests=true -DmuleDeploy -Dusername=$(ANYPOINT_USERNAME) -Dpassword=$(ANYPOINT_PASSWORD)'
+    publishJUnitResults: true
+    testResultsFiles: '**/surefire-reports/TEST-*.xml'
+    javaHomeOption: 'JDKVersion'
+    jdkVersionOption: '1.17'
+    mavenVersionOption: 'Default'
+    mavenAuthenticateFeed: false
+    effectivePomSkip: false
+    sonarQubeRunAnalysis: false

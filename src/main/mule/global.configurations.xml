@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd">
+	<global-property doc:name="Global Property"
+		doc:id="7cd93085-b43d-4ef1-a364-37bd85a418c8" name="env" value="tst" />
+	<configuration-properties
+		doc:name="Configuration properties"
+		doc:id="a4aa2520-c535-4c93-a56b-593decde88de"
+		file="config/${env}-configuration.yaml" />
+</mule>

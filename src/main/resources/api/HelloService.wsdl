@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="HelloService"
+    targetNamespace="http://example.com/helloService"
+    xmlns="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:tns="http://example.com/helloService"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/">
+
+  <!-- TYPES: XML Schema for our request and response -->
+  <types>
+    <xsd:schema targetNamespace="http://example.com/helloService">
+      <xsd:element name="sayHelloRequest">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="name" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="sayHelloResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="message" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </types>
+
+  <!-- MESSAGE definitions link XML elements to WSDL messages -->
+  <message name="SayHelloInput">
+    <part name="parameters" element="tns:sayHelloRequest"/>
+  </message>
+  <message name="SayHelloOutput">
+    <part name="parameters" element="tns:sayHelloResponse"/>
+  </message>
+
+  <!-- PORT TYPE: defines abstract operations -->
+  <portType name="HelloPortType">
+    <operation name="sayHello">
+      <input message="tns:SayHelloInput"/>
+      <output message="tns:SayHelloOutput"/>
+    </operation>
+  </portType>
+
+  <!-- BINDING: defines protocol details (SOAP over HTTP) -->
+  <binding name="HelloBinding" type="tns:HelloPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="sayHello">
+      <soap:operation soapAction="sayHelloAction"/>
+      <input>
+        <soap:body use="literal"/>
+      </input>
+      <output>
+        <soap:body use="literal"/>
+      </output>
+    </operation>
+  </binding>
+
+  <!-- SERVICE: specifies actual endpoint -->
+  <service name="HelloService">
+    <port name="HelloPort" binding="tns:HelloBinding">
+      <soap:address location="http://localhost:8081/helloservice"/>
+    </port>
+  </service>
+
+</definitions>

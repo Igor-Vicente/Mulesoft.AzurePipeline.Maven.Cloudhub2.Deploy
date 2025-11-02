@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:wsc="http://www.mulesoft.org/schema/mule/wsc" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/wsc http://www.mulesoft.org/schema/mule/wsc/current/mule-wsc.xsd">
+	<wsc:config name="Web_Service_Consumer_Config" doc:name="Web Service Consumer Config" doc:id="2d925e09-7c4c-44e0-a5c5-ff6a2c869dd5" >
+		<wsc:connection wsdlLocation="https://muleapp-soap-hello-lrbdc6.5sc6y6-2.usa-e2.cloudhub.io/helloservice?wsdl" service="HelloService" port="HelloPort" address="https://muleapp-soap-hello-lrbdc6.5sc6y6-2.usa-e2.cloudhub.io/helloservice" />
+	</wsc:config>
+	<flow name="check.health.flow" doc:id="3f5936eb-bf31-4641-b40f-862d4c0c5fd5" >
+		<http:listener doc:name="Listener" doc:id="292d0627-ada1-43c5-b28c-0f28c46d33bf" config-ref="api-httpListenerConfig" path="/health"/>
+		<ee:transform doc:name="Return Response" doc:id="99991114-1725-496e-a00d-9923a9fbe5da" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	env: Mule::p('env'),
+	status: 'ok'
+}
+
+]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	<flow name="greetins.user.flow" doc:id="c1c163c6-9e32-4576-bdf3-e8d5d9961d6b" >
+		<http:listener doc:name="Listener" doc:id="8b676292-ec14-4f5b-83e0-725f74cb55da" config-ref="api-httpListenerConfig" path="/greetings/{id}" allowedMethods="GET"/>
+		<http:request method="GET" doc:name="Get User/{id}" doc:id="2efc9155-420d-4add-9baf-2e7b7e7abf03" url='#["https://jsonplaceholder.typicode.com/users/" ++ (attributes.uriParams.id default "")]'/>
+		<ee:transform doc:name="Define Payload" doc:id="a4d7a437-5967-42f1-964f-2c61391cb997" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/xml
+ns ns0 http://example.com/helloService
+---
+{
+	ns0#sayHelloRequest: {
+		name: payload.name as String
+	}
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<wsc:consume operation="sayHello" doc:name="Consume Soap HelloService" doc:id="bd961d64-9757-4dd7-a2d5-3f25c7986183" config-ref="Web_Service_Consumer_Config"/>
+		<ee:transform doc:name="Define Response" doc:id="a49a960f-0e17-4780-b068-4487cfca169a" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+ns ns0 http://example.com/helloService
+---
+{
+	message: payload.body.ns0#sayHelloResponse.message default ""
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+</mule>
